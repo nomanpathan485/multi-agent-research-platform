@@ -1,11 +1,12 @@
-import os 
+import os
+
+import requests
+import trafilatura
+from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from langchain.tools import tool
-import requests
-from rich import print
-from bs4 import BeautifulSoup
 from tavily import TavilyClient
-import trafilatura
+
 load_dotenv()
 
 tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
@@ -61,6 +62,5 @@ def scrape_url(url: str) -> str:
 
         return content[:15000]
     except requests.RequestException as e:
-        return f"Error scraping the URL: {str(e)}"
-    except Exception as e:
-        return f"Error scraping the URL: {str(e)}"
+        return f"Error scraping the URL: {e!s}"
+    

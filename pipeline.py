@@ -1,8 +1,9 @@
 import re
 from pathlib import Path
 
-from agents import build_search_agent, writer_chain, critic_chain
+from agents import build_search_agent, critic_chain, writer_chain
 from tools import scrape_url
+
 
 def run_research_pipeline(topic: str) -> dict:
     state = {} 
