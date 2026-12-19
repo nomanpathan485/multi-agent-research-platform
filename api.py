@@ -4,7 +4,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from database import (
-    create_table,
     get_all_research,
     get_saved_research,
     save_research,
@@ -13,19 +12,27 @@ from database import (
 from pipeline import run_research_pipeline
 
 app = FastAPI(title="Multi-Agent Research API")
-
-@app.on_event("startup")
-def startup_event():
-    create_table()
-
 # Allow React frontend to communicate with Python
+
+import os
+
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_URL",
+        "http://localhost:5173",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 
 class ResearchRequest(BaseModel):
@@ -70,7 +77,7 @@ def research_history():
 @app.get("/api/saved")
 def saved_reports():
     return get_saved_research()
-    
+
 
 
 @app.put("/api/save/{research_id}")
