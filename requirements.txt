@@ -1,0 +1,71 @@
+# =====================================
+# MULTI-AGENT RESEARCH SYSTEM
+# =====================================
+
+# LLM & Agent Frameworks
+langchain
+langchain-core
+langchain-community
+langgraph
+langchain-nvidia-ai-endpoints
+
+# Web Search
+tavily-python
+
+# Web Scraping & Extraction
+beautifulsoup4
+lxml
+requests
+httpx
+aiohttp
+trafilatura
+readability-lxml
+playwright
+
+# Environment & Configuration
+python-dotenv
+pydantic
+pydantic-settings
+
+# Agent Utilities
+tenacity
+orjson
+tiktoken
+rich
+loguru
+
+# API Backend
+fastapi
+uvicorn[standard]
+sse-starlette
+
+# Database & Agent Memory
+sqlalchemy
+aiosqlite
+langgraph-checkpoint-sqlite
+
+# Vector Databases
+qdrant-client
+chromadb
+
+# Document Processing
+pypdf
+python-docx
+openpyxl
+pandas
+
+# Observability & Monitoring
+langsmith
+opentelemetry-api
+opentelemetry-sdk
+
+# Evaluation
+ragas
+
+# Testing
+pytest
+pytest-asyncio
+
+# Code Quality
+ruff
+mypy
