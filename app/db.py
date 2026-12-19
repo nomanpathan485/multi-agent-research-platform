@@ -7,7 +7,10 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///./research.db",
+)
 
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL is missing from .env")
