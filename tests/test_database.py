@@ -1,12 +1,10 @@
 
 import pytest
-
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 
 import database
 from app.db import Base
-from app.models import Research
 
 
 @pytest.fixture
