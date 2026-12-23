@@ -1,92 +1,331 @@
-# Multi-Agent Research System
+# Multi-Agent AI Research Platform
 
-## Purpose
+An end-to-end AI research application that searches the web, extracts source content, generates structured research reports, and evaluates them using an LLM-based critic.
 
-This project is a command-line research assistant. Given a topic, it searches the
-web, retrieves source-page content, writes a structured research report, and
-asks a second model call to critique that report. The intent is to keep the
-research stages separate so the final report can use both search snippets and
-extracted page content.
+**[Live Demo](https://multi-agent-research-frontend-gamma.vercel.app/) · [GitHub Repository](https://github.com/nomanpathan485/multi-agent-research-platform) · [API Documentation](https://multi-agent-research-platform-6j89.onrender.com/docs)**
 
-## Project structure
+---
 
-| File | Responsibility |
-| --- | --- |
-| `pipeline.py` | Runs the end-to-end research workflow and saves the report. |
-| `agents.py` | Configures the NVIDIA chat model, search/reader agents, and writer/critic chains. |
-| `tools.py` | Defines the Tavily web-search tool and URL content-extraction tool. |
-| `requirements.txt` | Lists Python dependencies for this project and its wider planned system. |
-| `research_report.md` | Generated output. Replaced when the pipeline runs successfully. |
+## Overview
 
-### Main workflow
+The Multi-Agent AI Research Platform automates a research workflow through specialized AI components.
 
-1. `pipeline.py` asks for a topic and invokes the LangChain search agent.
-2. The search tool returns up to five results with titles, URLs, and snippets.
-   The pipeline keeps the search tool messages as well as the agent's final
-   response so the original URLs are not lost in a summary.
-3. The pipeline extracts URLs from the search results and calls `scrape_url`
-   directly for each one. The scraper uses Trafilatura first, then falls back
-   to BeautifulSoup for common content blocks.
-4. The writer chain receives the topic, search results, and scraped text. It
-   creates a report with an introduction, key findings, conclusion, and sources.
-5. The report is saved beside `pipeline.py` as `research_report.md`.
-6. The critic chain evaluates the report. Its critique is printed and included
-   in the returned state; it is not currently written to a separate file.
+Users submit a research topic through a React interface. The backend searches the web, extracts relevant information from source pages, generates a structured report, and evaluates the result with a critic chain.
 
-`build_reader_agent()` is available in `agents.py`, but the current pipeline
-scrapes URLs directly instead of asking that agent to choose and scrape them.
+Research reports are stored in PostgreSQL and can be accessed later through the application's History and Saved sections.
 
-## Setup
+## Features
 
-Use Python and install the dependencies from the project root:
+- **Automated Web Research:** Searches the web for relevant information using Tavily.
+- **Source Extraction:** Retrieves readable content from discovered URLs.
+- **AI Report Generation:** Produces structured research reports using NVIDIA Nemotron.
+- **AI Evaluation:** Uses a critic chain to assess reports, identify weaknesses, and provide a score.
+- **Research History:** Stores and retrieves previously generated reports.
+- **Saved Reports:** Allows users to save and revisit reports.
+- **REST API:** FastAPI endpoints connect the frontend with the research workflow.
+- **Persistent Database:** PostgreSQL stores research records.
+- **Automated Testing:** Pytest and Ruff checks run through GitHub Actions.
+- **Cloud Deployment:** Frontend and backend are deployed separately.
+
+## Architecture
+
+```text
+                  USER
+                    |
+                    v
+             REACT FRONTEND
+                (Vercel)
+                    |
+                 REST API
+                    |
+                    v
+             FASTAPI BACKEND
+                (Render)
+                    |
+                    v
+           RESEARCH WORKFLOW
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+     SEARCH AGENT       SOURCE EXTRACTION
+       (Tavily)        (Trafilatura / BS4)
+          |                   |
+          +---------+---------+
+                    |
+                    v
+              WRITER CHAIN
+             (NVIDIA Nemotron)
+                    |
+                    v
+              CRITIC CHAIN
+             (NVIDIA Nemotron)
+                    |
+                    v
+             GENERATED REPORT
+                    |
+                    v
+            POSTGRESQL DATABASE
+                  (Neon)
+                    |
+                    v
+          HISTORY / SAVED REPORTS
+```
+
+## Research Workflow
+
+1. The user submits a research topic through the React frontend.
+2. FastAPI receives the request and starts the research pipeline.
+3. The search agent uses Tavily to find relevant web sources.
+4. The pipeline extracts URLs and retrieves readable page content.
+5. The writer chain combines search results and extracted content to generate a structured report.
+6. The critic chain evaluates the report and returns a score, strengths, areas for improvement, and a verdict.
+7. The report and critic evaluation are stored in PostgreSQL.
+8. The API returns the results to the frontend.
+
+The critic currently evaluates the report; it does not automatically rewrite it.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Backend | Python, FastAPI |
+| AI Orchestration | LangChain |
+| LLM | NVIDIA Nemotron |
+| Web Search | Tavily |
+| Web Extraction | Trafilatura, BeautifulSoup, Requests |
+| Database | PostgreSQL, Neon |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Containerization | Docker |
+| Testing | Pytest |
+| Code Quality | Ruff |
+| CI | GitHub Actions |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+
+## Project Structure
+
+```text
+multi-agent-research-platform/
+│
+├── app/
+│   ├── db.py
+│   └── models.py
+│
+├── frontend/
+│   ├── src/
+│   │   └── App.jsx
+│   ├── package.json
+│   └── ...
+│
+├── migrations/
+│   ├── versions/
+│   └── env.py
+│
+├── tests/
+│   └── test_database.py
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── agents.py
+├── api.py
+├── database.py
+├── pipeline.py
+├── tools.py
+├── Dockerfile
+├── alembic.ini
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 22+
+- npm
+- Git
+- PostgreSQL database
+- NVIDIA API key
+- Tavily API key
+
+### 1. Clone the repository
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/nomanpathan485/multi-agent-research-platform.git
+
+cd multi-agent-research-platform
+```
+
+### 2. Backend setup
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Linux / macOS:
+
+```bash
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root with the required service keys:
+Windows:
 
-```dotenv
-TAVILY_API_KEY=your_tavily_api_key
-NVIDIA_API_KEY=your_nvidia_api_key
+```powershell
+.venv\Scripts\activate
 ```
 
-Keep `.env` private and do not commit real API keys.
-
-## Run
-
-From the project root, activate the virtual environment and run:
+Install dependencies:
 
 ```bash
-python pipeline.py
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
-Enter a topic when prompted. On success, the pipeline prints the research and
-critique and writes `research_report.md`. Each successful run replaces the
-previous report.
+### 3. Configure environment variables
 
-## Pipeline return value
+Create a `.env` file in the project root:
 
-`run_research_pipeline(topic)` returns a dictionary with these keys:
+```env
+NVIDIA_API_KEY=your_nvidia_api_key
+TAVILY_API_KEY=your_tavily_api_key
+DATABASE_URL=your_postgresql_connection_string
+FRONTEND_URL=http://localhost:5173
+```
 
-- `search_results`: search-tool results and the search agent's final response.
-- `scraped_content`: extracted text grouped by source URL.
-- `report`: the generated report text.
-- `report_path`: the path where the report was saved.
-- `critic_report`: the critic chain's evaluation.
+Never commit your `.env` file or expose API keys publicly.
 
-The pipeline raises an error if it cannot find scrapeable URLs or if the writer
-returns an empty report. Individual pages can still fail to load or provide
-readable content; scraper errors are included with their source in
-`scraped_content`.
+### 4. Run database migrations
 
-## Notes for future changes
+```bash
+alembic upgrade head
+```
 
-- Preserve the source URLs from the search tool output; relying only on an
-  LLM-generated summary can lose the URLs needed for scraping and citations.
-- The generated report is the writer's output. The critic currently reviews
-  that report but does not revise it.
-- The dependency list includes packages for broader capabilities that are not
-  part of the current root-level research pipeline.
+### 5. Start the backend
+
+```bash
+uvicorn api:app --reload
+```
+
+Backend:
+
+`http://localhost:8000`
+
+API documentation:
+
+`http://localhost:8000/docs`
+
+### 6. Frontend setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend:
+
+`http://localhost:5173`
+
+For local development, configure the frontend API base URL in `frontend/src/App.jsx` to point to your local backend (`http://localhost:8000`).
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend health response |
+| POST | `/api/research` | Generate a research report |
+| GET | `/api/history` | Retrieve research history |
+| GET | `/api/saved` | Retrieve saved reports |
+| PUT | `/api/save/{research_id}` | Toggle report saved status |
+
+### Example: Generate Research
+
+Request:
+
+```json
+{
+  "topic": "How AI agents are transforming software development"
+}
+```
+
+Endpoint:
+
+```http
+POST /api/research
+```
+
+The response includes the research ID, topic, generated report, critic evaluation, search results, and extracted content.
+
+## Testing and Code Quality
+
+Run automated tests:
+
+```bash
+python -m pytest -v
+```
+
+Run Ruff:
+
+```bash
+ruff check .
+```
+
+Build the frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+GitHub Actions runs backend quality checks, tests, and frontend build validation on repository updates.
+
+## Deployment
+
+The application uses a separate frontend and backend deployment architecture.
+
+| Component | Platform |
+|---|---|
+| React frontend | [Vercel](https://vercel.com/) |
+| FastAPI backend | [Render](https://render.com/) |
+| PostgreSQL database | [Neon](https://neon.tech/) |
+| Source control and CI | [GitHub](https://github.com/nomanpathan485/multi-agent-research-platform) |
+
+### Production URLs
+
+- **Application:** https://multi-agent-research-frontend-gamma.vercel.app/
+- **Backend:** https://multi-agent-research-platform-6j89.onrender.com/
+- **API Documentation:** https://multi-agent-research-platform-6j89.onrender.com/docs
+
+The backend uses the `FRONTEND_URL` environment variable to configure CORS for the deployed frontend.
+
+## Future Improvements
+
+- Add asynchronous research execution and background task processing.
+- Improve source relevance and research quality evaluation.
+- Add retries and more robust error handling for unavailable sources.
+- Introduce report versioning and export options.
+- Add authentication and user-specific research history.
+- Implement observability, structured logging, and performance monitoring.
+
+## Author
+
+**Noman Pathan**
+
+AI & Data Science | AI Engineering | Full-Stack AI Applications
+
+[GitHub](https://github.com/nomanpathan485)
+
+---
+
+If you find this project interesting, consider giving the repository a ⭐.
