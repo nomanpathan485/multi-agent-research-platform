@@ -13,7 +13,7 @@ function App() {
   const [history, setHistory] = useState([]);
   const loadHistory = async () => {
     try {
-      const response = await fetch("http://localhost:8000/api/history");
+      const response = await fetch("https://multi-agent-research-platform-6j89.onrender.com/api/history");
 
       if (!response.ok) {
         throw new Error("Could not load research history");
@@ -28,7 +28,7 @@ function App() {
   const [savedReports, setSavedReports] = useState([]);
   const loadSavedReports = async () => {
     try {
-      const response = await fetch("http://localhost:8000/api/saved");
+      const response = await fetch("https://multi-agent-research-platform-6j89.onrender.com/api/saved");
 
       if (!response.ok) {
         throw new Error("Could not load saved reports");
@@ -68,7 +68,7 @@ function App() {
     setActiveTab("workspace");
 
     try {
-      const response = await fetch("http://localhost:8000/api/research", {
+      const response = await fetch("https://multi-agent-research-platform-6j89.onrender.com/api/research", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ topic }),
@@ -109,7 +109,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:8000/api/save/${result.id}`,
+        `https://multi-agent-research-platform-6j89.onrender.com/api/save/${result.id}`,
         { method: "PUT" }
       );
 
